@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "HospitalProfile": {
+      "title": "HospitalProfile",
+      "description": "Hospital OPD coordinator workspace profile without PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "hospitalName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shiftLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "seededDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "hospitalName",
+        "city",
+        "shiftLabel",
+        "seededDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup marker.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["grantedAt"]
+    },
+    "OpdRoom": {
+      "title": "OpdRoom",
+      "description": "Outpatient consultation room and assigned physician load state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9\\- ]+$"
+        },
+        "floor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "General Medicine",
+            "Cardiology",
+            "Pediatrics",
+            "Orthopedics",
+            "Gynecology",
+            "ENT"
+          ]
+        },
+        "doctorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "qualification": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "in_consult", "break"]
+        },
+        "avgConsultMins": {
+          "type": "number"
+        },
+        "currentTokenNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "roomNumber",
+        "floor",
+        "department",
+        "doctorName",
+        "qualification",
+        "status",
+        "avgConsultMins",
+        "currentTokenNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OpdToken": {
+      "title": "OpdToken",
+      "description": "Patient outpatient queue token with clinical triage priority and wait-time estimates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "age": {
+          "type": "number"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other"]
+        },
+        "abhaLast4": {
+          "type": "string",
+          "maxLength": 8,
+          "pattern": "^[0-9\\-]*$"
+        },
+        "registrationType": {
+          "type": "string",
+          "enum": ["walk_in", "abha_scan", "online_slot"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Hindi", "Hinglish"]
+        },
+        "symptoms": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "General Medicine",
+            "Cardiology",
+            "Pediatrics",
+            "Orthopedics",
+            "Gynecology",
+            "ENT"
+          ]
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "doctorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["emergency", "urgent", "priority", "standard"]
+        },
+        "isSeniorOrMaternal": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "called", "in_consult", "completed", "cancelled"]
+        },
+        "estimatedConsultMins": {
+          "type": "number"
+        },
+        "estimatedWaitMins": {
+          "type": "number"
+        },
+        "actualWaitMins": {
+          "type": "number"
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "aiVitalsChecklist": {
+          "type": "array"
+        },
+        "rebalanceNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "tokenNumber",
+        "patientName",
+        "age",
+        "gender",
+        "abhaLast4",
+        "registrationType",
+        "language",
+        "symptoms",
+        "department",
+        "roomId",
+        "roomNumber",
+        "doctorName",
+        "priority",
+        "isSeniorOrMaternal",
+        "status",
+        "estimatedConsultMins",
+        "estimatedWaitMins",
+        "actualWaitMins",
+        "aiSummary",
+        "aiVitalsChecklist",
+        "rebalanceNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShiftReport": {
+      "title": "ShiftReport",
+      "description": "AI-generated hospital OPD shift operations brief and wait-time audit.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hospitalName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "shiftLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "bottleneckAlert": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "recommendations": {
+          "type": "array"
+        },
+        "avgWaitMins": {
+          "type": "number"
+        },
+        "totalPatients": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "hospitalName",
+        "shiftLabel",
+        "summary",
+        "bottleneckAlert",
+        "recommendations",
+        "avgWaitMins",
+        "totalPatients",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/HospitalProfile" },
+      "description": "Hospital OPD coordinator profile settings."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records managed outside client writes."
+    },
+    "/opdRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/OpdRoom" },
+      "description": "Consultation rooms and live physician availability owned by the hospital workspace."
+    },
+    "/opdTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/OpdToken" },
+      "description": "Patient queue tokens, clinical triage priority, and estimated wait durations."
+    },
+    "/shiftReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ShiftReport" },
+      "description": "Saved AI shift operations summaries and wait-time bottleneck reports."
+    }
+  }
+}

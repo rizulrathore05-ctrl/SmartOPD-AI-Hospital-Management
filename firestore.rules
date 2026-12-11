@@ -1,0 +1,392 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rizulrathore05@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidDepartment(dept) {
+      return dept in [
+        'General Medicine',
+        'Cardiology',
+        'Pediatrics',
+        'Orthopedics',
+        'Gynecology',
+        'ENT'
+      ];
+    }
+
+    function isValidPriority(priority) {
+      return priority in ['emergency', 'urgent', 'priority', 'standard'];
+    }
+
+    function isValidTokenStatus(status) {
+      return status in ['waiting', 'called', 'in_consult', 'completed', 'cancelled'];
+    }
+
+    function isValidRoomStatus(status) {
+      return status in ['available', 'in_consult', 'break'];
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 160));
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidHospitalProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'hospitalName',
+          'city',
+          'shiftLabel',
+          'seededDemo',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'hospitalName',
+          'city',
+          'shiftLabel',
+          'seededDemo',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 140 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.shiftLabel is string && data.shiftLabel.size() >= 2 && data.shiftLabel.size() <= 60 &&
+        data.seededDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOpdRoom(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'roomNumber',
+          'floor',
+          'department',
+          'doctorName',
+          'qualification',
+          'status',
+          'avgConsultMins',
+          'currentTokenNumber',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'roomNumber',
+          'floor',
+          'department',
+          'doctorName',
+          'qualification',
+          'status',
+          'avgConsultMins',
+          'currentTokenNumber',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.roomNumber is string && data.roomNumber.size() >= 1 && data.roomNumber.size() <= 20 && data.roomNumber.matches('^[A-Za-z0-9\\- ]+$') &&
+        data.floor is string && data.floor.size() >= 1 && data.floor.size() <= 40 &&
+        data.department is string && data.department.size() <= 40 && isValidDepartment(data.department) &&
+        data.doctorName is string && data.doctorName.size() >= 2 && data.doctorName.size() <= 100 &&
+        data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 80 &&
+        data.status is string && data.status.size() <= 20 && isValidRoomStatus(data.status) &&
+        data.avgConsultMins is number && data.avgConsultMins >= 3 && data.avgConsultMins <= 60 &&
+        data.currentTokenNumber is string && data.currentTokenNumber.size() <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOpdToken(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'tokenNumber',
+          'patientName',
+          'age',
+          'gender',
+          'abhaLast4',
+          'registrationType',
+          'language',
+          'symptoms',
+          'department',
+          'roomId',
+          'roomNumber',
+          'doctorName',
+          'priority',
+          'isSeniorOrMaternal',
+          'status',
+          'estimatedConsultMins',
+          'estimatedWaitMins',
+          'actualWaitMins',
+          'aiSummary',
+          'aiVitalsChecklist',
+          'rebalanceNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'tokenNumber',
+          'patientName',
+          'age',
+          'gender',
+          'abhaLast4',
+          'registrationType',
+          'language',
+          'symptoms',
+          'department',
+          'roomId',
+          'roomNumber',
+          'doctorName',
+          'priority',
+          'isSeniorOrMaternal',
+          'status',
+          'estimatedConsultMins',
+          'estimatedWaitMins',
+          'actualWaitMins',
+          'aiSummary',
+          'aiVitalsChecklist',
+          'rebalanceNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.tokenNumber is string && data.tokenNumber.size() >= 2 && data.tokenNumber.size() <= 20 && data.tokenNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.patientName is string && data.patientName.size() >= 2 && data.patientName.size() <= 100 &&
+        data.age is number && data.age >= 0 && data.age <= 120 &&
+        data.gender is string && data.gender.size() <= 16 && data.gender in ['Male', 'Female', 'Other'] &&
+        data.abhaLast4 is string && data.abhaLast4.size() <= 8 && data.abhaLast4.matches('^[0-9\\-]*$') &&
+        data.registrationType is string && data.registrationType.size() <= 20 && data.registrationType in ['walk_in', 'abha_scan', 'online_slot'] &&
+        data.language is string && data.language.size() <= 20 && data.language in ['English', 'Hindi', 'Hinglish'] &&
+        data.symptoms is string && data.symptoms.size() >= 2 && data.symptoms.size() <= 500 &&
+        data.department is string && data.department.size() <= 40 && isValidDepartment(data.department) &&
+        isValidId(data.roomId) &&
+        data.roomNumber is string && data.roomNumber.size() >= 1 && data.roomNumber.size() <= 20 &&
+        data.doctorName is string && data.doctorName.size() >= 2 && data.doctorName.size() <= 100 &&
+        data.priority is string && data.priority.size() <= 20 && isValidPriority(data.priority) &&
+        data.isSeniorOrMaternal is bool &&
+        data.status is string && data.status.size() <= 20 && isValidTokenStatus(data.status) &&
+        data.estimatedConsultMins is number && data.estimatedConsultMins >= 3 && data.estimatedConsultMins <= 60 &&
+        data.estimatedWaitMins is number && data.estimatedWaitMins >= 0 && data.estimatedWaitMins <= 360 &&
+        data.actualWaitMins is number && data.actualWaitMins >= 0 && data.actualWaitMins <= 360 &&
+        data.aiSummary is string && data.aiSummary.size() <= 400 &&
+        isValidStringArray(data.aiVitalsChecklist, 6) &&
+        data.rebalanceNote is string && data.rebalanceNote.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShiftReport(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'hospitalName',
+          'shiftLabel',
+          'summary',
+          'bottleneckAlert',
+          'recommendations',
+          'avgWaitMins',
+          'totalPatients',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'hospitalName',
+          'shiftLabel',
+          'summary',
+          'bottleneckAlert',
+          'recommendations',
+          'avgWaitMins',
+          'totalPatients',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 140 &&
+        data.shiftLabel is string && data.shiftLabel.size() >= 2 && data.shiftLabel.size() <= 60 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 2000 &&
+        data.bottleneckAlert is string && data.bottleneckAlert.size() <= 500 &&
+        isValidStringArray(data.recommendations, 6) &&
+        data.avgWaitMins is number && data.avgWaitMins >= 0 && data.avgWaitMins <= 360 &&
+        data.totalPatients is number && data.totalPatients >= 0 && data.totalPatients <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function roomOwnedByCaller(roomId) {
+      return exists(/databases/$(database)/documents/opdRooms/$(roomId)) &&
+        get(/databases/$(database)/documents/opdRooms/$(roomId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Collections ---
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidHospitalProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidHospitalProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            (
+              // Action: Update hospital/shift metadata
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'hospitalName', 'city', 'shiftLabel', 'updatedAt']) ||
+              // Action: Mark demo shift seeded
+              incoming().diff(existing()).affectedKeys().hasOnly(['seededDemo', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /opdRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        isValidOpdRoom(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        isValidOpdRoom(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            (
+              // Action: Toggle doctor room availability / active token
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentTokenNumber', 'avgConsultMins', 'updatedAt']) ||
+              // Action: Edit consultation room assignment
+              incoming().diff(existing()).affectedKeys().hasOnly(['roomNumber', 'floor', 'department', 'doctorName', 'qualification', 'avgConsultMins', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /opdTokens/{tokenId} {
+      allow get: if isSignedIn() && isValidId(tokenId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(tokenId) &&
+        isValidOpdToken(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'waiting' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        roomOwnedByCaller(incoming().roomId);
+      allow update: if isVerifiedUser() &&
+        isValidId(tokenId) &&
+        isValidOpdToken(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'completed' &&
+            existing().status != 'cancelled' &&
+            (
+              // Action: Advance consultation status (waiting -> called -> in_consult -> completed / cancelled)
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'actualWaitMins', 'estimatedWaitMins', 'updatedAt']) ||
+              // Action: Rebalance / reassign room to reduce patient waiting time
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['roomId', 'roomNumber', 'doctorName', 'department', 'estimatedWaitMins', 'rebalanceNote', 'updatedAt']) &&
+                roomOwnedByCaller(incoming().roomId)
+              ) ||
+              // Action: Update clinical triage priority & AI brief
+              incoming().diff(existing()).affectedKeys().hasOnly(['priority', 'estimatedConsultMins', 'estimatedWaitMins', 'aiSummary', 'aiVitalsChecklist', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() &&
+        isValidId(tokenId) &&
+        (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /shiftReports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidShiftReport(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}

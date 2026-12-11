@@ -1,0 +1,6 @@
+{
+  "name": "ArogyaFlow OPD",
+  "description": "AI-enabled outpatient department management, clinical triage, and patient waiting time reduction platform for Indian hospitals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
