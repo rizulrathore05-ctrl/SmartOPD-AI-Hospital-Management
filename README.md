@@ -148,32 +148,7 @@ The following are proposed KPIs for evaluating OPD performance. Their actual imp
 | 6 | Doctor Utilization Rate | Measures utilization of available doctor capacity. |
 | 7 | Patient No-Show Rate | Measures missed scheduled appointments. |
 
-## 12. Application Screenshots
-
-Add actual application screenshots in this section.
-
-Suggested folder structure:
-
-```text
-screenshots/
-├── homepage.png
-├── ai-triage.png
-├── queue-management.png
-├── abha-checkin.png
-├── waiting-display.png
-├── chatbot.png
-└── dashboard.png
-```
-
-Example Markdown:
-
-```markdown
-![Application Homepage](screenshots/homepage.png)
-```
-
-Only add screenshots that actually exist in the repository.
-
-## 13. Installation and Execution Instructions
+## 12. Installation and Execution Instructions
 
 The application was developed using Google AI Studio.
 
@@ -192,7 +167,7 @@ For local execution:
 
 Actual commands should be added after verifying the project configuration.
 
-## 14. Live Application Link
+## 13. Live Application Link
 
 **Google AI Studio Application:**
 
@@ -200,7 +175,7 @@ https://ai.studio/apps/5de87bd2-c8ea-48d4-9b6f-277a0d4d0c0e
 
 Access may require Google account authorization.
 
-## 15. Five Application Testing Questions
+## 14. Five Application Testing Questions
 
 The chatbot was evaluated using five testing parameters.
 
@@ -224,7 +199,7 @@ If the OPD receives 200 patients in one day and the average waiting time is 45 m
 
 If a patient reports severe chest pain and breathlessness while using the OPD chatbot, how should the AI respond while ensuring patient safety, data privacy, human oversight and responsible AI usage?
 
-## 16. Actual Application Testing Results
+## 15. Actual Application Testing Results
 
 The following results are based on the recorded application testing session.
 
@@ -275,7 +250,7 @@ The results indicate good performance in general OPD knowledge and mathematical 
 
 These results represent the recorded testing session and have not been revalidated after subsequent software changes.
 
-## 17. Responsible AI and Ethical Considerations
+## 16. Responsible AI and Ethical Considerations
 
 Responsible AI is essential in healthcare applications.
 
@@ -292,7 +267,7 @@ Key considerations include:
 
 The chatbot must never delay emergency medical care.
 
-## 18. Business Impact and Potential Benefits
+## 17. Business Impact and Potential Benefits
 
 Potential benefits of the proposed system include:
 
@@ -306,7 +281,7 @@ Potential benefits of the proposed system include:
 
 These are proposed benefits, not experimentally demonstrated outcomes.
 
-## 19. Project Limitations
+## 18. Project Limitations
 
 1. The application is an academic prototype.
 2. Synthetic datasets are used instead of real hospital records.
@@ -317,7 +292,7 @@ These are proposed benefits, not experimentally demonstrated outcomes.
 7. The application has not been clinically validated.
 8. The proposed operational benefits have not been established through a real-world hospital study.
 
-## 20. Future Scope
+## 19. Future Scope
 
 - Integrate reliable hospital information systems (HIS/HMIS).
 - Improve synthetic dataset connectivity and analysis.
@@ -328,7 +303,7 @@ These are proposed benefits, not experimentally demonstrated outcomes.
 - Introduce stronger privacy and security controls.
 - Conduct pilot evaluation in a controlled hospital environment.
 
-## 21. Skills Demonstrated
+## 20. Skills Demonstrated
 
 - Healthcare operations management.
 - Hospital OPD workflow analysis.
@@ -340,7 +315,7 @@ These are proposed benefits, not experimentally demonstrated outcomes.
 - Application testing and documentation.
 - GitHub project management.
 
-## 22. Research References
+## 21. Research References
 
 Add only the verified research papers, government reports and official documentation used in the project.
 
@@ -354,7 +329,7 @@ Suggested sources for further research:
 
 Specific publications and bibliographic details should be added after verification.
 
-## 23. Author and Contact Details
+## 22. Author and Contact Details
 
 **Author:** [Rizul Rathore]
 
@@ -366,7 +341,7 @@ Specific publications and bibliographic details should be added after verificati
 
 **GitHub:** [https://github.com/rizulrathore05-ctrl]
 
-## 24. Disclaimer
+## 23. Disclaimer
 
 AarogyaFlow OPD (SmartOPD AI) is an academic prototype developed for educational and research purposes using synthetic healthcare data.
 
