@@ -6,6 +6,7 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
+  Download,
   LogOut,
   Menu,
   MessageSquare,
@@ -324,6 +325,14 @@ export default function App() {
               <MessageSquare className="w-4 h-4 shrink-0 text-teal-700" />
               <span>OPD Chatbot</span>
             </button>
+            <a
+              href="/api/screenshots/download-all"
+              download="arogyaflow-opd-screenshots.zip"
+              className="mt-1 w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap"
+            >
+              <Download className="w-4 h-4 shrink-0 text-slate-400" />
+              <span>Download Screenshots (.zip)</span>
+            </a>
           </div>
         </nav>
 
@@ -398,6 +407,14 @@ export default function App() {
                   <MessageSquare className="w-4 h-4 shrink-0 text-teal-700" />
                   <span>OPD Chatbot</span>
                 </button>
+                <a
+                  href="/api/screenshots/download-all"
+                  download="arogyaflow-opd-screenshots.zip"
+                  className="mt-1 w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-600"
+                >
+                  <Download className="w-4 h-4 shrink-0 text-slate-400" />
+                  <span>Download Screenshots (.zip)</span>
+                </a>
               </div>
             </nav>
             <div className="p-4 border-t border-slate-200">

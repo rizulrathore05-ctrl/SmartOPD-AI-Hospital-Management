@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
-import { ArrowRight, Building2, MessageSquare } from 'lucide-react';
+import { ArrowRight, Building2, Download, MessageSquare } from 'lucide-react';
 import { auth, googleProvider } from '../lib/firebase';
 
 export function AuthGate({ onOpenChat }: { onOpenChat: () => void }) {
@@ -153,6 +153,20 @@ export function AuthGate({ onOpenChat }: { onOpenChat: () => void }) {
           </div>
         </div>
       </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+          <span>ArogyaFlow OPD · Indian Hospital Outpatient Management</span>
+          <a
+            href="/api/screenshots/download-all"
+            download="arogyaflow-opd-screenshots.zip"
+            className="inline-flex items-center gap-1.5 font-medium text-teal-800 hover:text-teal-900 hover:underline whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Screenshots (.zip)
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }

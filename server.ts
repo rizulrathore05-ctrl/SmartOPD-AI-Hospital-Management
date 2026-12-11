@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
@@ -145,6 +146,36 @@ function handleAiError(res: express.Response, err: unknown) {
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
+});
+
+const ALLOWED_SCREENSHOTS = new Set([
+  'homepage.png',
+  'ai-triage.png',
+  'queue-management.png',
+  'abha-checkin.png',
+  'waiting-display.png',
+  'chatbot.png',
+  'dashboard.png',
+]);
+
+app.get('/api/screenshots/download-all', (_req, res) => {
+  const zipPath = path.resolve(__dirname, 'screenshots', 'arogyaflow-opd-screenshots.zip');
+  if (!fs.existsSync(zipPath)) {
+    return res.status(404).json({ error: 'Screenshots archive not found.' });
+  }
+  res.download(zipPath, 'arogyaflow-opd-screenshots.zip');
+});
+
+app.get('/api/screenshots/:filename', (req, res) => {
+  const filename = req.params.filename;
+  if (!ALLOWED_SCREENSHOTS.has(filename)) {
+    return res.status(404).json({ error: 'Screenshot not found.' });
+  }
+  const filePath = path.resolve(__dirname, 'screenshots', filename);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'Screenshot not found.' });
+  }
+  res.download(filePath, filename);
 });
 
 app.post('/api/ai/triage', async (req, res) => {
