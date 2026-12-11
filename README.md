@@ -5,7 +5,7 @@
 ![Project](https://img.shields.io/badge/Project-Academic%20Prototype-blue)
 ![Domain](https://img.shields.io/badge/Domain-Healthcare%20Management-green)
 ![AI](https://img.shields.io/badge/Technology-Artificial%20Intelligence-purple)
-![Deployment](https://vercel.com/rizul-rathore/smart-opd-ai-hospital-management/GuUn2ZxgSHLpghWyyTXcwbjLwNrq)
+
 ---
 
 ## 1. Student Information
@@ -340,6 +340,8 @@ Specific publications and bibliographic details should be added after verificati
 **Email:** [rizul3063.hc26@chitkara.edu.in]
 
 **GitHub:** [https://github.com/rizulrathore05-ctrl]
+
+**Deployment:**[https://vercel.com/rizul-rathore/smart-opd-ai-hospital-management/GuUn2ZxgSHLpghWyyTXcwbjLwNrq]
 
 ## 23. Disclaimer
 
